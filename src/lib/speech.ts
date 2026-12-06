@@ -25,8 +25,30 @@ export function cardSpeechParts(english: string, second: string, language: Langu
 export function voiceForLanguage(voices: SpeechSynthesisVoice[], language: SpeechLanguage): SpeechSynthesisVoice | undefined {
   const locale = SPEECH_LOCALES[language].toLowerCase();
   const normalized = voices.map(voice => ({ voice, lang: voice.lang.toLowerCase().replace("_", "-") }));
-  return normalized.find(item => item.lang === locale)?.voice
-    ?? normalized.find(item => item.lang === language || item.lang.startsWith(`${language}-`))?.voice;
+  const best = (list: typeof normalized) => [...list].sort((a, b) => voiceQuality(b.voice) - voiceQuality(a.voice))[0]?.voice;
+  return best(normalized.filter(item => item.lang === locale))
+    ?? best(normalized.filter(item => item.lang === language || item.lang.startsWith(`${language}-`)));
+}
+
+/** Higher for smoother, human-sounding voices; robotic legacy voices score low. */
+export function voiceQuality(voice: SpeechSynthesisVoice): number {
+  const name = voice.name.toLowerCase();
+  let score = 0;
+  if (/natural|neural|online/.test(name)) score += 4;
+  if (/premium|enhanced|siri/.test(name)) score += 3;
+  if (/google/.test(name)) score += 2;
+  if (/samantha|ava|allison|aria|jenny|yuna|sora/.test(name)) score += 1;
+  if (/espeak|compact|novelty|whisper|zarvox|bad news|bells|trinoids|albert|cellos|organ|jester|bubbles|boing|deranged|hysterical|superstar|wobble|grandpa|grandma|eddy|flo|reed|rocko|sandy|shelley/.test(name)) score -= 10;
+  return score;
+}
+
+export const MUTE_STORE = "together-mute-v1";
+export const MUTE_CHANGED = "together-mute-changed";
+export function isMuted(): boolean {
+  try { return localStorage.getItem(MUTE_STORE) === "1"; } catch { return false; }
+}
+export function setMuted(muted: boolean) {
+  try { localStorage.setItem(MUTE_STORE, muted ? "1" : "0"); if (muted) window.speechSynthesis?.cancel(); window.dispatchEvent(new Event(MUTE_CHANGED)); } catch { /* ignore */ }
 }
 
 /**
@@ -35,6 +57,7 @@ export function voiceForLanguage(voices: SpeechSynthesisVoice[], language: Speec
  */
 export function speakCard(english: string, second: string, language: Language): boolean {
   if (typeof window === "undefined" || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return false;
+  if (isMuted()) return false;
   const parts = cardSpeechParts(english, second, language);
   if (!parts.length) return false;
   try {
@@ -46,6 +69,8 @@ export function speakCard(english: string, second: string, language: Language): 
       utterance.lang = SPEECH_LOCALES[part.language];
       const voice = voiceForLanguage(voices, part.language);
       if (voice) utterance.voice = voice;
+      utterance.rate = 0.9; // a little slower and calmer
+      utterance.pitch = 1.05;
       synthesis.speak(utterance);
     }
     return true;

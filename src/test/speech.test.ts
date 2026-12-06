@@ -55,3 +55,17 @@ describe("Card speech", () => {
     expect(speak.mock.calls[1]?.[0]).toMatchObject({ text: "도와주세요", lang: "ko-KR", voice });
   });
 });
+
+describe("Mute and natural voice", () => {
+  it("does not speak when muted", async () => {
+    const { setMuted, speakCard } = await import("@/lib/speech");
+    setMuted(true);
+    expect(speakCard("Water", "물", "ko")).toBe(false);
+    setMuted(false);
+  });
+  it("prefers a natural voice over a robotic one", async () => {
+    const { voiceForLanguage } = await import("@/lib/speech");
+    const v = (name: string) => ({ name, lang: "en-US" }) as SpeechSynthesisVoice;
+    expect(voiceForLanguage([v("Albert"), v("Google US English")], "en")?.name).toBe("Google US English");
+  });
+});

@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DailyStreakProvider } from "@/components/daily-streak";
+import { MuteButton } from "@/components/mute-button";
 import { applyTheme, readTheme, THEME_CHANGED, THEME_STORE } from "@/lib/theme";
 
 function NotFoundComponent() {
@@ -138,7 +139,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <DailyStreakProvider><Outlet /></DailyStreakProvider>
+      <DailyStreakProvider><Outlet /><MuteButton /></DailyStreakProvider>
     </QueryClientProvider>
   );
 }
