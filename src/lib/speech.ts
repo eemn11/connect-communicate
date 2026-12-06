@@ -44,11 +44,17 @@ export function voiceQuality(voice: SpeechSynthesisVoice): number {
 
 export const MUTE_STORE = "together-mute-v1";
 export const MUTE_CHANGED = "together-mute-changed";
+// Kept in memory so mute works even where the browser blocks saved storage (e.g. embedded previews).
+let mutedNow: boolean | null = null;
 export function isMuted(): boolean {
-  try { return localStorage.getItem(MUTE_STORE) === "1"; } catch { return false; }
+  if (mutedNow === null) { try { mutedNow = localStorage.getItem(MUTE_STORE) === "1"; } catch { mutedNow = false; } }
+  return mutedNow;
 }
 export function setMuted(muted: boolean) {
-  try { localStorage.setItem(MUTE_STORE, muted ? "1" : "0"); if (muted) window.speechSynthesis?.cancel(); window.dispatchEvent(new Event(MUTE_CHANGED)); } catch { /* ignore */ }
+  mutedNow = muted;
+  try { localStorage.setItem(MUTE_STORE, muted ? "1" : "0"); } catch { /* storage blocked: still muted for this visit */ }
+  try { if (muted) window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+  window.dispatchEvent(new Event(MUTE_CHANGED));
 }
 
 /**
