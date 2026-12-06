@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Star } from "lucide-react";
+import { Plus, Trash2, ArrowLeft, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GOAL_OPTIONS, GOALS_CHANGED, matchScore, readGoals, saveGameResult, writeGoals, type GameGoals, awardFinishedGame, BUILT_IN_SETS, canFlipTile, GAME_POINTS, pairsFromCards, PEEK_MS, shuffle, type VocabPair } from "@/lib/game";
+import { addGameWord, removeGameWord, readGameWords, writeGameWords, GOAL_OPTIONS, GOALS_CHANGED, matchScore, readGoals, saveGameResult, writeGoals, type GameGoals, awardFinishedGame, BUILT_IN_SETS, canFlipTile, GAME_POINTS, pairsFromCards, PEEK_MS, shuffle, type VocabPair } from "@/lib/game";
 import { useLanguage } from "@/lib/use-language";
 import { useSecondTexts } from "@/lib/second-line";
 import { speakCard } from "@/lib/speech";
 import type { Language } from "@/lib/language";
+import { BilingualField } from "@/components/bilingual-field";
+import { useBilingual } from "@/lib/use-bilingual";
 
 export const Route = createFileRoute("/game")({
   head: () => ({
@@ -29,10 +31,14 @@ function GamePage() {
   const [myWords, setMyWords] = useState<VocabPair[]>([]);
   const [setId, setSetId] = useState("food");
   const [mode, setMode] = useState<Mode>("match");
+  const [gameWords, setGameWords] = useState<VocabPair[]>([]);
+  const [editing, setEditing] = useState(false);
+  const updateWords = (list: VocabPair[]) => { setGameWords(list); writeGameWords(list); };
   useEffect(() => {
+    setGameWords(readGameWords());
     try { setMyWords(pairsFromCards(JSON.parse(localStorage.getItem("together-words-v4") || "null"))); } catch { /* keep empty */ }
   }, []);
-  const sets = [...(myWords.length >= 2 ? [{ id: "mine", name: "My cards", ko: "내 카드", words: myWords }] : []), ...BUILT_IN_SETS];
+  const sets = [...(gameWords.length >= 2 ? [{ id: "added", name: "My game words", ko: "내 게임 단어", words: gameWords }] : []), ...(myWords.length >= 2 ? [{ id: "mine", name: "My cards", ko: "내 카드", words: myWords }] : []), ...BUILT_IN_SETS];
   const active = sets.find(s => s.id === setId) ?? sets[0]!;
   const { language } = useLanguage();
   const seconds = useSecondTexts(active.words);
@@ -51,11 +57,39 @@ function GamePage() {
       </header>
       <div className="game-sets" role="group" aria-label="Word set">
         {sets.map(s => <Button key={s.id} variant={s.id === active.id ? "default" : "outline"} aria-pressed={s.id === active.id} onClick={() => setSetId(s.id)}>{s.name} <span lang="ko">{s.ko}</span></Button>)}
+        <Button variant={editing ? "default" : "outline"} aria-pressed={editing} onClick={() => setEditing(e => !e)}><Plus /> Add or delete words · <span lang="ko">단어 편집</span></Button>
       </div>
+      {editing && <WordEditor words={gameWords} onChange={updateWords} />}
       <GoalPanel />
       {mode === "match" ? <MatchGame key={`${active.id}-${language}`} words={words} lang={language} /> : <Flashcards key={`${active.id}-${language}`} words={words} lang={language} />}
     </main>
   );
+}
+
+function WordEditor({ words, onChange }: { words: VocabPair[]; onChange: (l: VocabPair[]) => void }) {
+  const [draft, setDraft] = useState({ en: "", ko: "" });
+  const [msg, setMsg] = useState("");
+  const { complete, busy } = useBilingual();
+  async function add() {
+    const full = (await complete(draft)) ?? draft;
+    if (!full.en.trim() || !full.ko.trim()) { setMsg("Type the word in English or Korean."); return; }
+    const next = addGameWord(words, full);
+    if (next === words) { setMsg("That word is already in your list."); return; }
+    onChange(next); setDraft({ en: "", ko: "" }); setMsg("");
+  }
+  return <section className="game-goals game-words" aria-label="My game words">
+    <strong>My game words · <span lang="ko">내 게임 단어</span></strong>
+    <BilingualField id="game-word" label="New word" value={draft} onChange={setDraft} />
+    <Button onClick={() => void add()} disabled={busy}><Plus /> Add word</Button>
+    {msg && <p role="alert" className="text-sm text-destructive">{msg}</p>}
+    {words.length < 2 && <p className="text-sm text-muted-foreground">Add at least 2 words to play with them.</p>}
+    <ul className="grid gap-2">
+      {words.map(w => <li key={w.en} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border p-2">
+        <span className="min-w-0">{w.en} · <span lang="ko">{w.ko}</span></span>
+        <Button size="sm" variant="outline" aria-label={`Delete ${w.en}`} onClick={() => onChange(removeGameWord(words, w.en))}><Trash2 /></Button>
+      </li>)}
+    </ul>
+  </section>;
 }
 
 function GoalPanel() {

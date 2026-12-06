@@ -472,3 +472,4 @@
 .home-top-row { display: flex; align-items: center; gap: 16px; }
 .home-top-row > :first-child { flex: 1; min-width: 0; }
 .home-top-row .profile-top { height: 44px; min-width: 0; padding: 0 14px; flex-shrink: 0; }
+.game-words { display: grid; justify-content: stretch; }

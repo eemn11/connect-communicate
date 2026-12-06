@@ -114,3 +114,20 @@ export function saveGameResult(score: number | null, now = new Date()): GameGoal
   writeGoals(next);
   return next;
 }
+
+/** Words the user added for the game, saved on this device. */
+export const WORDS_STORE = "together-game-words-v1";
+export function addGameWord(list: VocabPair[], word: VocabPair): VocabPair[] {
+  const en = word.en.trim(), ko = word.ko.trim();
+  if (!en || !ko || list.some(w => w.en.toLowerCase() === en.toLowerCase())) return list;
+  return [...list, { en, ko }];
+}
+export function removeGameWord(list: VocabPair[], en: string): VocabPair[] {
+  return list.filter(w => w.en !== en);
+}
+export function readGameWords(): VocabPair[] {
+  try { return pairsFromCards((JSON.parse(localStorage.getItem(WORDS_STORE) ?? "[]") as VocabPair[]).map(w => ({ label: w.en, ko: w.ko }))); } catch { return []; }
+}
+export function writeGameWords(list: VocabPair[]) {
+  try { localStorage.setItem(WORDS_STORE, JSON.stringify(list)); } catch { /* ignore */ }
+}
