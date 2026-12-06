@@ -36,6 +36,7 @@ export type Database = {
           updated_at: string
           voice_name: string | null
         }
+        ComputedFields: never
         Insert: {
           age?: string | null
           allow_camera?: boolean
