@@ -19,7 +19,8 @@ import { usePermissionsPrompt } from "@/lib/use-permissions-prompt";
 import { requestMediaPermissions } from "@/lib/permissions";
 import { LANGUAGES } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
-import { SecondLine } from "@/lib/second-line";
+import { cachedSecondLine, SecondLine } from "@/lib/second-line";
+import { speakCard } from "@/lib/speech";
 import { translate } from "@/lib/translation.functions";
 import { useServerFn } from "@tanstack/react-start";
 import mascot from "@/assets/hello-mascot.png";
@@ -337,8 +338,13 @@ const avatarUrl = useAvatarUrl();
   }
   const favoriteLabels = ["I want this, please", "Yes, please", "No, thank you", "Help", "I want a drink", "A break"];
   const visibleWords = words.filter(word => favorites ? favoriteLabels.includes(word.label) : category === "All words" || word.category === category);
+  function speakText(english: string, storedKo?: string) {
+    const second = language === "ko" ? storedKo?.trim() ?? "" : cachedSecondLine(language, english.trim());
+    speakCard(english, second, language);
+  }
   function addWord(word: typeof words[number]) {
     setSentence(current => [...current, word]);
+    speakText(word.label, word.ko);
   }
   const renderWordCard = (word: Word, i: number) => { const key = `w:${words.indexOf(word)}`; return <Button key={`${word.label}-${i}`} {...cardProps(key, () => editing ? openEdit(word) : addWord(word), () => openEdit(word))} variant="word" className={`tone-${word.tone} ${editing ? "is-editing" : ""} ${dragKey === key ? "is-dragging" : ""} ${overKey === key ? "is-drop-target" : ""}`} style={dragKey === key ? { transform: `translate(${dragDelta.x}px, ${dragDelta.y}px)` } : undefined} aria-label={editing ? `Edit ${word.label}` : undefined}>{editing && <span className="edit-badge" aria-hidden="true"><Pencil /></span>}{word.photo ? <img className="word-photo" src={word.photo} alt="" /> : <span className="word-symbol" aria-hidden="true"><word.icon /></span>}<span className="word-label">{word.label}</span><SecondLine text={word.label} storedKo={word.ko} className="word-label-ko" /></Button>; };
   return (
@@ -381,8 +387,10 @@ const avatarUrl = useAvatarUrl();
                     ].filter(p => p.items.length > 0);
                     const renderItem = (t: { time: string; text: string; ko?: string; i: number }) => (
                       <li key={t.i} className="plan-item">
-                        <span className="plan-item-time">{fmtPlanTime(t.time)}</span>
-                        <span className="plan-item-text"><span>{t.text}</span><SecondLine text={t.text} storedKo={t.ko} className="block text-sm text-muted-foreground" /></span>
+                        <button type="button" className="plan-item-speak" aria-label={`Speak ${t.text}`} onClick={() => speakText(t.text, t.ko)}>
+                          <span className="plan-item-time">{fmtPlanTime(t.time)}</span>
+                          <span className="plan-item-text"><span>{t.text}</span><SecondLine text={t.text} storedKo={t.ko} className="block text-sm text-muted-foreground" /></span>
+                        </button>
                         <Button variant="aac" className="plan-remove" aria-label={`Remove ${t.text}`} onClick={() => savePlans({ ...plans, [openLabel.label]: (plans[openLabel.label] ?? []).filter((_, j) => j !== t.i) })}><X /></Button>
                       </li>
                     );
@@ -443,7 +451,7 @@ const avatarUrl = useAvatarUrl();
                   ) : (
                     <div className="word-grid daily-group-cards">
                       {sectionLabels.map((l) => { const { label: groupLabel, ko, icon: GroupIcon, tone: groupTone } = l; const key = `l:${labels.indexOf(l)}`; return (
-                        <Button key={groupLabel} {...cardProps(key, () => editing ? openLabelEdit(l) : openFolder({ section: label, label: groupLabel }), () => openLabelEdit(l))} variant="word" className={`tone-${groupTone} ${editing ? "is-editing" : ""} ${dragKey === key ? "is-dragging" : ""} ${overKey === key ? "is-drop-target" : ""}`} style={dragKey === key ? { transform: `translate(${dragDelta.x}px, ${dragDelta.y}px)` } : undefined} aria-label={editing ? `Edit ${groupLabel}` : `Open ${groupLabel}`}>
+                        <Button key={groupLabel} {...cardProps(key, () => { if (editing) openLabelEdit(l); else { speakText(groupLabel, ko); openFolder({ section: label, label: groupLabel }); } }, () => openLabelEdit(l))} variant="word" className={`tone-${groupTone} ${editing ? "is-editing" : ""} ${dragKey === key ? "is-dragging" : ""} ${overKey === key ? "is-drop-target" : ""}`} style={dragKey === key ? { transform: `translate(${dragDelta.x}px, ${dragDelta.y}px)` } : undefined} aria-label={editing ? `Edit ${groupLabel}` : `Open ${groupLabel}`}>
                           {editing && <span className="edit-badge" aria-hidden="true"><Pencil /></span>}
                           <span className="word-symbol" aria-hidden="true"><GroupIcon /></span>
                           <span className="word-label">{groupLabel}</span>

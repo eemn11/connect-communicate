@@ -335,6 +335,8 @@
 .plan-add { height: 56px; }
 .plan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .plan-item { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-radius: 18px; border: 1px solid var(--border); background: var(--background); }
+.plan-item-speak { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.plan-item-speak:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 .plan-item-time { font-weight: 600; font-size: 18px; min-width: 64px; color: var(--primary); }
 .plan-item-text { flex: 1; text-align: left; font-size: 18px; background: none; border: 0; color: var(--foreground); cursor: pointer; padding: 6px 0; }
 .plan-empty { color: var(--muted-foreground); padding: 20px; text-align: center; }

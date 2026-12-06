@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { GOAL_OPTIONS, GOALS_CHANGED, matchScore, readGoals, saveGameResult, writeGoals, type GameGoals, awardFinishedGame, BUILT_IN_SETS, canFlipTile, GAME_POINTS, pairsFromCards, PEEK_MS, shuffle, type VocabPair } from "@/lib/game";
 import { useLanguage } from "@/lib/use-language";
 import { useSecondTexts } from "@/lib/second-line";
+import { speakCard } from "@/lib/speech";
+import type { Language } from "@/lib/language";
 
 export const Route = createFileRoute("/game")({
   head: () => ({
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/game")({
 });
 
 type Mode = "match" | "flash";
-type Tile = { id: number; pair: number; text: string; lang: string };
+type Tile = { id: number; pair: number; text: string; lang: "en" | Language; en: string; second: string };
 
 function GamePage() {
   const [myWords, setMyWords] = useState<VocabPair[]>([]);
@@ -78,7 +80,7 @@ function GoalPanel() {
   </section>;
 }
 
-function MatchGame({ words, lang }: { words: VocabPair[]; lang: string }) {
+function MatchGame({ words, lang }: { words: VocabPair[]; lang: Language }) {
   const [round, setRound] = useState(0);
   const [tiles, setTiles] = useState<Tile[]>([]);
   const [open, setOpen] = useState<number[]>([]);
@@ -89,7 +91,10 @@ function MatchGame({ words, lang }: { words: VocabPair[]; lang: string }) {
   const [score, setScore] = useState<{ score: number; best: boolean } | null>(null);
   useEffect(() => {
     const picked = shuffle(words.filter(w => w.ko.trim())).slice(0, 6);
-    setTiles(shuffle(picked.flatMap((w, i) => [{ id: i * 2, pair: i, text: w.en, lang: "en" }, { id: i * 2 + 1, pair: i, text: w.ko, lang }])));
+    setTiles(shuffle(picked.flatMap((w, i) => [
+      { id: i * 2, pair: i, text: w.en, lang: "en" as const, en: w.en, second: w.ko },
+      { id: i * 2 + 1, pair: i, text: w.ko, lang, en: w.en, second: w.ko },
+    ])));
     setOpen([]); setFound(new Set()); setEarned(null); setPeek(true); setMisses(0); setScore(null);
     const timer = setTimeout(() => setPeek(false), PEEK_MS);
     return () => clearTimeout(timer);
@@ -97,6 +102,7 @@ function MatchGame({ words, lang }: { words: VocabPair[]; lang: string }) {
 
   function flip(tile: Tile) {
     if (!canFlipTile({ peek, open, found, tile })) return;
+    speakCard(tile.en, tile.second, lang);
     const next = [...open, tile.id];
     setOpen(next);
     if (next.length < 2) return;
@@ -135,7 +141,7 @@ function MatchGame({ words, lang }: { words: VocabPair[]; lang: string }) {
   </section>;
 }
 
-function Flashcards({ words, lang }: { words: VocabPair[]; lang: string }) {
+function Flashcards({ words, lang }: { words: VocabPair[]; lang: Language }) {
   const [deck, setDeck] = useState(words.filter(w => w.ko.trim()));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -151,7 +157,7 @@ function Flashcards({ words, lang }: { words: VocabPair[]; lang: string }) {
   }
   return <section className="game-board" aria-label="Flashcards">
     <p className="game-hint">Tap the card to see the other language · <span lang="ko">카드를 눌러요</span></p>
-    <button type="button" className={`flash-card ${flipped ? "is-open" : ""}`} onClick={() => setFlipped(f => !f)} lang={flipped ? lang : "en"}>
+    <button type="button" className={`flash-card ${flipped ? "is-open" : ""}`} onClick={() => { setFlipped(f => !f); speakCard(card.en, card.ko, lang); }} lang={flipped ? lang : "en"}>
       {flipped ? card.ko : card.en}
     </button>
     <div className="flash-controls">

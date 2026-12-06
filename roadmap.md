@@ -39,3 +39,4 @@
 - [x] Top menu bar removed; Profile (with the user's photo) moved into the bottom menu (Back, Game, Home, Calendar, Profile, Settings)
 - [x] Match game: every card is shown face up for two seconds at the start of each round so the user can memorize the spots; cards cannot be turned during that moment.
 - [x] Fixed blank-screen crash: prebundle @tanstack/react-router and react-query with React; keep @tanstack/react-start out of the prebundle list
+- [x] Card taps speak English then the selected second language; planning tasks and game cards included
