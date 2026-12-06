@@ -11,6 +11,6 @@ export function MuteButton() {
   }, []);
   return <button type="button" className="mute-button" aria-pressed={muted} aria-label={muted ? "Turn voice on" : "Mute voice"} onClick={() => setMuted(!muted)}>
     {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-    <span>{muted ? "Voice off" : "Voice on"}</span>
+    <span>{muted ? "Sound off · tap to turn on" : "Sound on · tap to mute"}</span>
   </button>;
 }
