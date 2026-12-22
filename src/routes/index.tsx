@@ -10,6 +10,7 @@ import { BilingualField } from "@/components/bilingual-field";
 import { SuggestionInput } from "@/components/suggestion-input";
 import { usePlanning } from "@/lib/use-planning";
 import { DailyStreak } from "@/components/daily-streak";
+import { QuickTutorial } from "@/components/quick-tutorial";
 import { ACCENTS } from "@/lib/theme";
 import { useThemeSettings } from "@/lib/use-theme";
 import { useBilingual } from "@/lib/use-bilingual";
@@ -351,7 +352,7 @@ const avatarUrl = useAvatarUrl();
     <div className="aac-app">
       <div className="app-main">
         <main className="home-content">
-          <div className="home-top-row"><DailyStreak /><Button variant="navigation" className="profile-button profile-top" asChild><Link to="/profile" title="My profile" aria-label="My profile">{avatarUrl ? <img className="profile-thumb" src={avatarUrl} alt="" /> : <UserRound />}<span>Profile</span></Link></Button></div>
+          <div className="home-top-row"><DailyStreak /><QuickTutorial /><Button variant="navigation" className="profile-button profile-top" asChild><Link to="/profile" title="My profile" aria-label="My profile">{avatarUrl ? <img className="profile-thumb" src={avatarUrl} alt="" /> : <UserRound />}<span>Profile</span></Link></Button></div>
           {translationError && <p role="alert" className="text-destructive">{translationError}</p>}
           {openLabel ? (() => { const folder = allLabels.find(l => l.section === openLabel.section && l.label === openLabel.label); const FolderIcon = folder?.icon ?? Star; const folderWords = words.filter(w => w.section === openLabel.section && w.group === openLabel.label); return (
             <section className={`folder-screen tone-${sections.find(s => s.label === openLabel.section)?.tone ?? "white"}`} aria-label={`${openLabel.label} phrases`}>
