@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, Pencil, CalendarDays, Gamepad2, Settings2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { markTutorialSeen, readTutorialSeen, shouldAutoOpenTutorial } from "@/lib/tutorial";
 
 const steps = [
   { title: "Say what you need", icon: MessageCircle, text: "On Home, tap a card in Daily or Situation. It opens more choices. Tap a phrase to speak it in English and your chosen language.", tip: "Use Back to return to your last screen, or Home to start again." },
@@ -19,7 +20,17 @@ export function QuickTutorial() {
   const Icon = step.icon;
   const last = index === steps.length - 1;
 
-  return <Dialog open={open} onOpenChange={value => { setOpen(value); if (value) setIndex(0); }}>
+  function changeOpen(value: boolean) {
+    setOpen(value);
+    if (value) setIndex(0);
+    else markTutorialSeen();
+  }
+
+  useEffect(() => {
+    if (shouldAutoOpenTutorial(readTutorialSeen())) setOpen(true);
+  }, []);
+
+  return <Dialog open={open} onOpenChange={changeOpen}>
     <DialogTrigger asChild><Button variant="aac"><BookOpen aria-hidden="true" /><span>Tutorial</span></Button></DialogTrigger>
     <DialogContent className="w-[calc(100%-2rem)] max-h-[85dvh] overflow-y-auto rounded-xl">
       <DialogHeader>
@@ -33,8 +44,11 @@ export function QuickTutorial() {
         <p className="rounded-xl bg-muted p-4 text-sm leading-relaxed text-muted-foreground">{step.tip}</p>
       </section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="outline" className="min-h-11" disabled={index === 0} onClick={() => setIndex(i => i - 1)}><ArrowLeft aria-hidden="true" />Previous</Button>
-        <Button className="min-h-11" onClick={() => last ? setOpen(false) : setIndex(i => i + 1)}>{last ? <><Check aria-hidden="true" />Finish tutorial</> : <>Next<ArrowRight aria-hidden="true" /></>}</Button>
+        <Button variant="ghost" className="min-h-11" onClick={() => changeOpen(false)}>Skip tutorial</Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" className="min-h-11" disabled={index === 0} onClick={() => setIndex(i => i - 1)}><ArrowLeft aria-hidden="true" />Previous</Button>
+          <Button className="min-h-11" onClick={() => last ? changeOpen(false) : setIndex(i => i + 1)}>{last ? <><Check aria-hidden="true" />Finish tutorial</> : <>Next<ArrowRight aria-hidden="true" /></>}</Button>
+        </div>
       </div>
     </DialogContent>
   </Dialog>;
