@@ -352,7 +352,7 @@ const avatarUrl = useAvatarUrl();
     <div className="aac-app">
       <div className="app-main">
         <main className="home-content">
-          <div className="home-top-row"><DailyStreak /><QuickTutorial /><Button variant="navigation" className="profile-button profile-top" asChild><Link to="/profile" title="My profile" aria-label="My profile">{avatarUrl ? <img className="profile-thumb" src={avatarUrl} alt="" /> : <UserRound />}<span>Profile</span></Link></Button></div>
+          <div className="home-top-row"><DailyStreak /><QuickTutorial /><Button variant="navigation" className="profile-button profile-top" data-tutorial="profile" asChild><Link to="/profile" title="My profile" aria-label="My profile">{avatarUrl ? <img className="profile-thumb" src={avatarUrl} alt="" /> : <UserRound />}<span>Profile</span></Link></Button></div>
           {translationError && <p role="alert" className="text-destructive">{translationError}</p>}
           {openLabel ? (() => { const folder = allLabels.find(l => l.section === openLabel.section && l.label === openLabel.label); const FolderIcon = folder?.icon ?? Star; const folderWords = words.filter(w => w.section === openLabel.section && w.group === openLabel.label); return (
             <section className={`folder-screen tone-${sections.find(s => s.label === openLabel.section)?.tone ?? "white"}`} aria-label={`${openLabel.label} phrases`}>
@@ -425,7 +425,7 @@ const avatarUrl = useAvatarUrl();
             <div><div className="welcome-eyebrow"><span className="welcome-dot" /> A space for your voice</div><h1>Hello, {nickname} <Hand className="wave" aria-hidden="true" /></h1><p>What’s on your mind today?</p></div>
             <img src={mascot} alt="A friendly green speech bubble waving hello" width={512} height={512} className="welcome-mascot" />
           </section>
-          <div className="words-heading"><h2>{favorites ? "Favorite words" : category === "All words" ? "Everyday words" : category}</h2><span className="words-heading-meta"><Button variant="aac" className={`edit-toggle ${editing ? "is-active" : ""}`} aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? <Check /> : <Pencil />}<span>{editing ? "Done editing" : "Edit words"}</span></Button>{editing ? "Tap a card to change it · drag to move it" : <>{visibleWords.length} words <span className="heading-dot">·</span> Hold a card to edit</>}</span></div>
+          <div className="words-heading"><h2>{favorites ? "Favorite words" : category === "All words" ? "Everyday words" : category}</h2><span className="words-heading-meta"><Button variant="aac" data-tutorial="edit-words" className={`edit-toggle ${editing ? "is-active" : ""}`} aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? <Check /> : <Pencil />}<span>{editing ? "Done editing" : "Edit words"}</span></Button>{editing ? "Tap a card to change it · drag to move it" : <>{visibleWords.length} words <span className="heading-dot">·</span> Hold a card to edit</>}</span></div>
           <div className="word-sections">
             {sections.map(({ label, icon: SectionIcon, tone }) => {
               const sectionWords = visibleWords.filter(word => word.section === label);
@@ -452,7 +452,7 @@ const avatarUrl = useAvatarUrl();
                   ) : (
                     <div className="word-grid daily-group-cards">
                       {sectionLabels.map((l) => { const { label: groupLabel, ko, icon: GroupIcon, tone: groupTone } = l; const key = `l:${labels.indexOf(l)}`; return (
-                        <Button key={groupLabel} {...cardProps(key, () => { if (editing) openLabelEdit(l); else { speakText(groupLabel, ko); openFolder({ section: label, label: groupLabel }); } }, () => openLabelEdit(l))} variant="word" className={`tone-${groupTone} ${editing ? "is-editing" : ""} ${dragKey === key ? "is-dragging" : ""} ${overKey === key ? "is-drop-target" : ""}`} style={dragKey === key ? { transform: `translate(${dragDelta.x}px, ${dragDelta.y}px)` } : undefined} aria-label={editing ? `Edit ${groupLabel}` : `Open ${groupLabel}`}>
+                        <Button key={groupLabel} {...cardProps(key, () => { if (editing) openLabelEdit(l); else { speakText(groupLabel, ko); openFolder({ section: label, label: groupLabel }); } }, () => openLabelEdit(l))} data-tutorial={label === "Daily" && groupLabel === "Things I want to do" ? "daily-card" : label === "Planning" && groupLabel === "Today" ? "planning-card" : undefined} variant="word" className={`tone-${groupTone} ${editing ? "is-editing" : ""} ${dragKey === key ? "is-dragging" : ""} ${overKey === key ? "is-drop-target" : ""}`} style={dragKey === key ? { transform: `translate(${dragDelta.x}px, ${dragDelta.y}px)` } : undefined} aria-label={editing ? `Edit ${groupLabel}` : `Open ${groupLabel}`}>
                           {editing && <span className="edit-badge" aria-hidden="true"><Pencil /></span>}
                           <span className="word-symbol" aria-hidden="true"><GroupIcon /></span>
                           <span className="word-label">{groupLabel}</span>
@@ -484,12 +484,12 @@ const avatarUrl = useAvatarUrl();
         <nav className="bottom-bar" aria-label="Main navigation">
           <div className="bottom-bar-side">
             <Button variant="navigation" className="back-button" title="Go back" aria-label="Go back to previous screen" onClick={goBack}><ArrowLeft /><span>Back</span></Button>
-            <Button variant="navigation" asChild><Link to="/game" title="Word game"><Gamepad2 /><span>Game</span></Link></Button>
+            <Button variant="navigation" data-tutorial="game" asChild><Link to="/game" title="Word game"><Gamepad2 /><span>Game</span></Link></Button>
           </div>
           <Button variant="navigation" className={`home-button ${!favorites ? "is-active" : ""}`} onClick={() => goTo({ favorites: false, category: "All words" })} aria-pressed={!favorites}><Home /><span>Home</span></Button>
           <div className="bottom-bar-side">
             <Button variant="navigation" asChild><Link to="/calendar" title="Calendar"><Calendar /><span>Calendar</span></Link></Button>
-            <Button variant="navigation" onClick={() => setSettings(true)} title="Settings"><Settings2 /><span>Settings</span></Button>
+            <Button variant="navigation" data-tutorial="settings" onClick={() => setSettings(true)} title="Settings"><Settings2 /><span>Settings</span></Button>
           </div>
         </nav>
       </div>

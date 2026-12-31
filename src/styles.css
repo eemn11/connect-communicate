@@ -476,3 +476,28 @@
 .mute-button { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); z-index: 60; touch-action: manipulation; -webkit-tap-highlight-color: transparent; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / 0.08); }
 .mute-button[aria-pressed="true"] { background: var(--destructive); color: var(--destructive-foreground, #fff); border-color: var(--destructive); }
 .mute-button svg { width: 18px; height: 18px; }
+
+.tutorial-dialog { z-index: 70; display: flex; flex-direction: column; overflow: hidden; }
+.tutorial-dialog > div:first-child, .tutorial-actions { flex-shrink: 0; }
+.tutorial-dialog > section { min-height: 0; overflow-y: auto; padding-right: 4px; }
+.tutorial-target-note { display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 13px; font-weight: 700; }
+.tutorial-target-note svg { width: 18px; height: 18px; flex-shrink: 0; }
+.tutorial-highlight { position: relative; z-index: 60 !important; outline: 4px solid var(--primary); outline-offset: 5px; box-shadow: 0 0 0 8px var(--background), 0 0 0 11px var(--primary), 0 0 30px color-mix(in oklab, var(--primary) 55%, transparent) !important; animation: tutorial-highlight-pulse 1.8s ease-in-out infinite; }
+.mute-button.tutorial-highlight { position: fixed; }
+body[data-tutorial-step="game"] .dock, body[data-tutorial-step="settings"] .dock { z-index: 60; }
+@keyframes tutorial-highlight-pulse { 0%, 100% { outline-offset: 4px; } 50% { outline-offset: 8px; } }
+@media (min-width: 640px) {
+  .tutorial-dialog { width: min(440px, calc(100% - 48px)); max-width: 440px; translate: none; transform: none; }
+  .tutorial-dialog-top { left: 24px; right: auto; top: 24px; bottom: auto; }
+  .tutorial-dialog-bottom { left: auto; right: 24px; top: auto; bottom: 24px; }
+}
+@media (max-width: 639px) {
+  .tutorial-dialog { left: 16px; right: 16px; width: auto; max-width: none; max-height: 50dvh; translate: none; transform: none; }
+  .tutorial-dialog-top { top: 16px; bottom: auto; }
+  .tutorial-dialog-bottom { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .tutorial-dialog-cards { top: 16px; bottom: auto; }
+  .tutorial-dialog-edit { max-height: 45dvh; }
+  .tutorial-actions { gap: 8px; }
+  .tutorial-actions > div { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .tutorial-highlight { animation: none; } }

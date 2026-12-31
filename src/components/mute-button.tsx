@@ -10,7 +10,7 @@ export function MuteButton() {
     return () => window.removeEventListener(MUTE_CHANGED, load);
   }, []);
   const toggle = () => { const next = !isMuted(); setMuted(next); setM(next); };
-  return <button type="button" className="mute-button" aria-pressed={muted} aria-label={muted ? "Sound off, tap to turn sound on" : "Sound on, tap to mute"} onClick={toggle}>
+  return <button type="button" data-tutorial="sound" className="mute-button" aria-pressed={muted} aria-label={muted ? "Sound off, tap to turn sound on" : "Sound on, tap to mute"} onClick={toggle}>
     {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
     <span>{muted ? "Sound off" : "Sound on"}</span>
   </button>;
