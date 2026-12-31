@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Keep the tutorial on screen and clear of highlighted controls; all six steps, navigation, and rotation verified on desktop, tablet, and phone.
 - [x] Bottom bar with centered Home
 - [x] Accounts (email + Google) and user profile page
 - [x] Profile button at top right of home screen (moved to the bottom menu when the top bar was removed)

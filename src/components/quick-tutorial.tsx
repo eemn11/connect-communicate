@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, MousePointer2, P
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { markTutorialSeen, readTutorialSeen, shouldAutoOpenTutorial } from "@/lib/tutorial";
+import { placeTutorial, type TutorialRect } from "@/lib/tutorial-layout";
 
 const steps = [
   { id: "cards", title: "Say what you need", icon: MessageCircle, targets: ["daily-card"], targetLabel: "Things I want to do card", placement: "bottom", text: "On Home, tap a card in Daily or Situation. It opens more choices. Tap a phrase to speak it in English and your chosen language.", tip: "Use Back to return to your last screen, or Home to start again." },
@@ -16,6 +17,8 @@ const steps = [
 export function QuickTutorial() {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
+  const [dialog, setDialog] = useState<HTMLDivElement | null>(null);
+  const [layout, setLayout] = useState<{ step: string; rect: TutorialRect } | null>(null);
   const step = steps[index] ?? steps[0]!;
   const Icon = step.icon;
   const last = index === steps.length - 1;
@@ -31,20 +34,58 @@ export function QuickTutorial() {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !dialog) return;
     const targets = step.targets.flatMap(target => Array.from(document.querySelectorAll<HTMLElement>(`[data-tutorial="${target}"]`)));
     targets.forEach(target => target.classList.add("tutorial-highlight"));
     document.body.dataset["tutorialStep"] = step.id;
-    targets[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const first = targets[0];
+    if (first) {
+      const rect = first.getBoundingClientRect();
+      if (rect.top < 16 || rect.bottom > window.innerHeight - 16) {
+        first.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      }
+    }
+    let frame = 0;
+    let active = true;
+    const update = () => {
+      const viewport = window.visualViewport;
+      const rect = placeTutorial({
+        left: viewport?.offsetLeft ?? 0, top: viewport?.offsetTop ?? 0,
+        width: viewport?.width ?? window.innerWidth, height: viewport?.height ?? window.innerHeight,
+      }, targets.map(target => {
+        const bounds = target.getBoundingClientRect();
+        return { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height };
+      }));
+      setLayout(previous => previous?.step === step.id && Object.keys(rect).every(key => previous.rect[key as keyof TutorialRect] === rect[key as keyof TutorialRect]) ? previous : { step: step.id, rect });
+    };
+    const schedule = () => { if (!active) return; cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
+    update();
+    const observer = new ResizeObserver(schedule);
+    targets.forEach(target => observer.observe(target));
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, true);
+    window.visualViewport?.addEventListener("resize", schedule);
+    window.visualViewport?.addEventListener("scroll", schedule);
+    document.fonts.ready.then(schedule);
     return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule, true);
+      window.visualViewport?.removeEventListener("resize", schedule);
+      window.visualViewport?.removeEventListener("scroll", schedule);
       targets.forEach(target => target.classList.remove("tutorial-highlight"));
       delete document.body.dataset["tutorialStep"];
     };
-  }, [open, step]);
+  }, [open, step, dialog]);
 
   return <Dialog open={open} onOpenChange={changeOpen}>
     <DialogTrigger asChild><Button variant="aac"><BookOpen aria-hidden="true" /><span>Tutorial</span></Button></DialogTrigger>
-    <DialogContent className={`tutorial-dialog tutorial-dialog-${step.id} tutorial-dialog-${step.placement} w-[calc(100%-2rem)] max-h-[85dvh] overflow-y-auto rounded-xl`}>
+    <DialogContent ref={setDialog} className="tutorial-dialog rounded-xl" data-layout-step={layout?.step}
+      style={layout ? { left: layout.rect.left, top: layout.rect.top, width: layout.rect.width, height: layout.rect.height } : undefined}
+      onOpenAutoFocus={event => { event.preventDefault(); (event.target as HTMLElement).querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }); }}>
       <DialogHeader>
         <DialogTitle>How to use Together</DialogTitle>
         <DialogDescription>A short guide. Go at your own pace.</DialogDescription>

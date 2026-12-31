@@ -477,26 +477,17 @@
 .mute-button[aria-pressed="true"] { background: var(--destructive); color: var(--destructive-foreground, #fff); border-color: var(--destructive); }
 .mute-button svg { width: 18px; height: 18px; }
 
-.tutorial-dialog { z-index: 70; display: flex; flex-direction: column; overflow: hidden; }
+.tutorial-dialog { z-index: 70; display: flex; flex-direction: column; overflow: hidden; right: auto; bottom: auto; max-width: none; max-height: none; translate: none; transform: none; animation: none !important; gap: 12px; padding: 20px; }
 .tutorial-dialog > div:first-child, .tutorial-actions { flex-shrink: 0; }
-.tutorial-dialog > section { min-height: 0; overflow-y: auto; padding-right: 4px; }
+.tutorial-dialog > section { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 .tutorial-target-note { display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 13px; font-weight: 700; }
 .tutorial-target-note svg { width: 18px; height: 18px; flex-shrink: 0; }
 .tutorial-highlight { position: relative; z-index: 60 !important; outline: 4px solid var(--primary); outline-offset: 5px; box-shadow: 0 0 0 8px var(--background), 0 0 0 11px var(--primary), 0 0 30px color-mix(in oklab, var(--primary) 55%, transparent) !important; animation: tutorial-highlight-pulse 1.8s ease-in-out infinite; }
 .mute-button.tutorial-highlight { position: fixed; }
 body[data-tutorial-step="game"] .dock, body[data-tutorial-step="settings"] .dock { z-index: 60; }
 @keyframes tutorial-highlight-pulse { 0%, 100% { outline-offset: 4px; } 50% { outline-offset: 8px; } }
-@media (min-width: 640px) {
-  .tutorial-dialog { width: min(440px, calc(100% - 48px)); max-width: 440px; translate: none; transform: none; }
-  .tutorial-dialog-top { left: 24px; right: auto; top: 24px; bottom: auto; }
-  .tutorial-dialog-bottom { left: auto; right: 24px; top: auto; bottom: 24px; }
-}
 @media (max-width: 639px) {
-  .tutorial-dialog { left: 16px; right: 16px; width: auto; max-width: none; max-height: 50dvh; translate: none; transform: none; }
-  .tutorial-dialog-top { top: 16px; bottom: auto; }
-  .tutorial-dialog-bottom { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .tutorial-dialog-cards { top: 16px; bottom: auto; }
-  .tutorial-dialog-edit { max-height: 45dvh; }
+  .tutorial-dialog { padding: 16px; gap: 10px; }
   .tutorial-actions { gap: 8px; }
   .tutorial-actions > div { gap: 4px; }
 }
