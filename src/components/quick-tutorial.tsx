@@ -84,7 +84,7 @@ export function QuickTutorial() {
   return <Dialog open={open} onOpenChange={changeOpen}>
     <DialogTrigger asChild><Button variant="aac"><BookOpen aria-hidden="true" /><span>Tutorial</span></Button></DialogTrigger>
     <DialogContent ref={setDialog} className="tutorial-dialog rounded-xl" data-layout-step={layout?.step}
-      style={layout ? { left: layout.rect.left, top: layout.rect.top, width: layout.rect.width, height: layout.rect.height } : undefined}
+      style={{ translate: "none", transform: "none", ...(layout ? { left: layout.rect.left, top: layout.rect.top, width: layout.rect.width, height: layout.rect.height } : {}) }}
       onOpenAutoFocus={event => { event.preventDefault(); (event.target as HTMLElement).querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }); }}>
       <DialogHeader>
         <DialogTitle>How to use Together</DialogTitle>
